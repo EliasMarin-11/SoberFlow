@@ -42,7 +42,7 @@ El proyecto se alinea con el **ODS 3 (Salud y Bienestar)** de la Agenda 2030, of
 
 ## Integrantes del Equipo
 
-- **Desarrollador/a 1:** [Miguel Alonso Corimanya Rojas / miguelalonsocorimanyarojas-boop] — *Capa de Datos, Room y Dominio*.
+- **Desarrollador/a 1:** [Miguel Alonso Corimanya Rojas / AlonsoCR05] — *Capa de Datos, Room y Dominio*.
 - **Desarrollador/a 2:** [Elías Marín Otero / EliasMarin-11] — *Capa de Presentación, ViewModel y Compose UI*.
 - **Desarrollador/a 3:** [Alejandro José Mentado García / Alejajadro05] — *Integraciones Nativas, CI/CD y Calidad*.
 
