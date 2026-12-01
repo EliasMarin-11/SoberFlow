@@ -4,13 +4,13 @@ plugins {
 }
 
 android {
-    namespace = "com.example.myapplicationclone"
+    namespace = "com.example.soberflow"
     compileSdk {
         version = release(37)
     }
 
     defaultConfig {
-        applicationId = "com.example.myapplicationclone"
+        applicationId = "com.example.soberflow"
         minSdk = 24
         targetSdk = 37
         versionCode = 1

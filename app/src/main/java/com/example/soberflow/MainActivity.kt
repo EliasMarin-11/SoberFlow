@@ -1,4 +1,4 @@
-package com.example.myapplicationclone
+package com.example.soberflow
 
 import android.os.Bundle
 import androidx.activity.ComponentActivity
@@ -11,7 +11,7 @@ import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.tooling.preview.Preview
-import com.example.myapplicationclone.ui.theme.MyApplicationCloneTheme
+import com.example.soberflow.ui.theme.MyApplicationCloneTheme
 
 class MainActivity : ComponentActivity() {
     override fun onCreate(savedInstanceState: Bundle?) {
