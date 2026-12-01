@@ -26,7 +26,7 @@ El proyecto se alinea con el **ODS 3 (Salud y Bienestar)** de la Agenda 2030, of
 
 ---
 
-## 🛠️ Stack Tecnológico y Arquitectura
+## Stack Tecnológico y Arquitectura
 
 - **Lenguaje:** Kotlin (SDK Mínimo 26 / Target 34).
 - **UI Framework:** Jetpack Compose + Material Design 3.
@@ -48,7 +48,7 @@ El proyecto se alinea con el **ODS 3 (Salud y Bienestar)** de la Agenda 2030, of
 
 ---
 
-## 🚀 Instalación y Compilación
+## Instalación y Compilación
 
 ```bash
 # Clonar repositorio
