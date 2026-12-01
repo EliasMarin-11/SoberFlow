@@ -1,15 +1,1 @@
-*.iml
-.gradle
-/local.properties
-/.idea/caches
-/.idea/libraries
-/.idea/modules.xml
-/.idea/workspace.xml
-/.idea/navEditor.xml
-/.idea/assetWizardSettings.xml
-.DS_Store
-/build
-/captures
-.externalNativeBuild
-.cxx
-local.properties
+\# Gradle files .gradle/ build/ /\*/build/ !gradle/wrapper/gradle-wrapper.jar # Local configuration file (sdk path, etc) local.properties # Log Files \*.log # Android Studio / IntelliJ IDEA files .idea/ \*.iml \*.iws \*.ipr .navigation/ # Output files \*.apk \*.aab \*.dex # OS generated files .DS\_Store .DS\_Store? .\_\* .Spotlight-V100 .Trashes ehthumbs.db Thumbs.db # Keystore files \*.jks \*.keystore # Capture &amp; Baseline profiles captures/ \*.hprof
