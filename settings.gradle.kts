@@ -22,5 +22,5 @@ dependencyResolutionManagement {
     }
 }
 
-rootProject.name = "My ApplicationClone"
+rootProject.name = "SoberFlow"
 include(":app")
