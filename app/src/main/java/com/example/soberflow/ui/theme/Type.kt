@@ -1,4 +1,4 @@
-package com.example.myapplicationclone.ui.theme
+package com.example.soberflow.ui.theme
 
 import androidx.compose.material3.Typography
 import androidx.compose.ui.text.TextStyle
