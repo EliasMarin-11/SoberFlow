@@ -1,0 +1,31 @@
+
+package com.example.soberflow.data.local
+
+import androidx.room.Database
+import androidx.room.RoomDatabase
+import androidx.room.TypeConverters
+import com.example.soberflow.data.local.dao.CounterDao
+import com.example.soberflow.data.local.dao.HabitDao
+import com.example.soberflow.data.local.dao.RelapseDao
+import com.example.soberflow.data.local.entity.CounterEntity
+import com.example.soberflow.data.local.entity.HabitEntity
+import com.example.soberflow.data.local.entity.RelapseEntity
+
+@Database(
+    entities = [
+        CounterEntity::class,
+        HabitEntity::class,
+        RelapseEntity::class
+    ],
+    version = 1,
+    exportSchema = false
+)
+@TypeConverters(Converters::class)
+abstract class AppDatabase : RoomDatabase() {
+
+    abstract fun counterDao(): CounterDao
+
+    abstract fun habitDao(): HabitDao
+
+    abstract fun relapseDao(): RelapseDao
+}
