@@ -38,6 +38,13 @@ android {
     }
 }
 
+
+
+ksp {
+    arg("room.generateKotlin", "true") // Obliga a Room a generar Kotlin
+}
+
+
 dependencies {
     implementation(platform(libs.androidx.compose.bom))
     implementation(libs.androidx.activity.compose)
