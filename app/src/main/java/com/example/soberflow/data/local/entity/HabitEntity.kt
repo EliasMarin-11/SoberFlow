@@ -8,8 +8,10 @@ import androidx.room.PrimaryKey
 data class HabitEntity(
     @PrimaryKey(autoGenerate = true)
     val id: Long = 0,
-
     val counterId: Long,
+    val title: String,
+    val description: String,
+    val frequencyDays: String,
     val name: String,
     val isCompletedToday: Boolean = false,
     val streakDays: Int = 0
