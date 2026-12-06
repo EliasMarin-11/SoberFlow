@@ -7,9 +7,8 @@ data class Habit(
     val title: String,
     val description: String = "",
     val frequencyDays: String = "1,2,3,4,5,6,7",
-    val name: String = "",
-    val isCompletedToday: Boolean,
-    val streakDays: Int = 0
+    val isCompletedToday: Boolean = false,
+    val streakDays: Int = 0,
 )
 
 fun HabitEntity.toDomain(): Habit {
@@ -19,7 +18,7 @@ fun HabitEntity.toDomain(): Habit {
         description = description,
         frequencyDays = frequencyDays,
         isCompletedToday = isCompletedToday,
-        streakDays = streakDays
+        streakDays = streakDays,
     )
 }
 
@@ -30,8 +29,7 @@ fun Habit.toEntity(counterId: Long = 0L): HabitEntity {
         title = title,
         description = description,
         frequencyDays = frequencyDays,
-        name = name,
         isCompletedToday = isCompletedToday,
-        streakDays = streakDays
+        streakDays = streakDays,
     )
 }

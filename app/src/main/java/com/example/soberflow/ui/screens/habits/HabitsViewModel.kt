@@ -17,14 +17,11 @@ data class HabitsUiState(
     val completedCount: Int = 0,
     val totalCount: Int = 0,
     val progressFraction: Float = 0f,
-    val isLoading: Boolean = false
+    val isLoading: Boolean = false,
 )
 
-/**
- * ViewModel que gestiona la lógica de hábitos mediante UDF (StateFlow).
- */
 class HabitsViewModel(
-    private val habitRepository: HabitRepository
+    private val habitRepository: HabitRepository,
 ) : ViewModel() {
 
     val uiState: StateFlow<HabitsUiState> = habitRepository.getAllHabits()
@@ -39,13 +36,13 @@ class HabitsViewModel(
                 completedCount = completed,
                 totalCount = total,
                 progressFraction = fraction,
-                isLoading = false
+                isLoading = false,
             )
         }
         .stateIn(
             scope = viewModelScope,
             started = SharingStarted.WhileSubscribed(5000),
-            initialValue = HabitsUiState(isLoading = true)
+            initialValue = HabitsUiState(isLoading = true),
         )
 
     fun onHabitCheckedChange(habitId: Long, currentStatus: Boolean) {
@@ -55,11 +52,8 @@ class HabitsViewModel(
     }
 }
 
-/**
- * Factory para la instanciación manual del ViewModel con repositorio.
- */
 class HabitsViewModelFactory(
-    private val habitRepository: HabitRepository
+    private val habitRepository: HabitRepository,
 ) : ViewModelProvider.Factory {
     @Suppress("UNCHECKED_CAST")
     override fun <T : ViewModel> create(modelClass: Class<T>): T {

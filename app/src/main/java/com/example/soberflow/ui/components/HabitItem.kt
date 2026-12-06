@@ -53,15 +53,12 @@ fun HabitItem(
     modifier: Modifier = Modifier
 ) {
     val isCompleted = habit.isCompletedToday
-
-    // Animación de escala para el checkbox al pulsar
     val scale by animateFloatAsState(
         targetValue = if (isCompleted) 1.12f else 1.0f,
         animationSpec = spring(dampingRatio = Spring.DampingRatioMediumBouncy),
         label = "checkboxScale"
     )
 
-    // Animación de color de fondo del Checkbox
     val checkboxBgColor by animateColorAsState(
         targetValue = if (isCompleted) EmeraldAccent else Color.Transparent,
         label = "checkboxBg"
@@ -82,7 +79,6 @@ fun HabitItem(
                 .padding(16.dp),
             verticalAlignment = Alignment.CenterVertically
         ) {
-            // Casilla de verificación accesible
             Box(
                 modifier = Modifier
                     .size(48.dp)
@@ -120,8 +116,6 @@ fun HabitItem(
             }
 
             Spacer(modifier = Modifier.width(8.dp))
-
-            // Contenedor del Icono
             Box(
                 modifier = Modifier
                     .size(44.dp)
@@ -139,7 +133,6 @@ fun HabitItem(
 
             Spacer(modifier = Modifier.width(12.dp))
 
-            // Título y Descripción
             Column(
                 modifier = Modifier.weight(1f)
             ) {
@@ -159,7 +152,6 @@ fun HabitItem(
                 }
             }
 
-            // Chip de Racha
             Box(
                 modifier = Modifier
                     .clip(RoundedCornerShape(16.dp))

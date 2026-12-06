@@ -29,30 +29,27 @@ class MainActivity : ComponentActivity() {
         // 2. Insertar hábitos de prueba si la BD está vacía
         lifecycleScope.launch {
             val dao = db.habitDao()
-            // Si no hay datos, creamos 2 hábitos iniciales
             dao.insertHabit(
                 HabitEntity(
-                    id = 1,
-                    counterId = 1,
+                    id = 1L,
+                    counterId = 1L,
                     title = "Beber 2L de agua",
                     description = "Hidratación",
                     frequencyDays = "1,2,3,4,5,6,7",
-                    name = "Agua",
                     isCompletedToday = false,
-                    streakDays = 4
-                )
+                    streakDays = 4,
+                ),
             )
             dao.insertHabit(
                 HabitEntity(
-                    id = 2,
-                    counterId = 1,
+                    id = 2L,
+                    counterId = 1L,
                     title = "Caminar 30 min",
                     description = "Ejercicio",
-                    name = "Caminar",
                     frequencyDays = "1,2,3,4,5,6,7",
                     isCompletedToday = true,
-                    streakDays = 8
-                )
+                    streakDays = 8,
+                ),
             )
         }
 
@@ -65,7 +62,7 @@ class MainActivity : ComponentActivity() {
             MyApplicationCloneTheme {
                 Surface(
                     modifier = Modifier.fillMaxSize(),
-                    color = BackgroundLight
+                    color = BackgroundLight,
                 ) {
                     HabitsScreen(viewModel = viewModel)
                 }
