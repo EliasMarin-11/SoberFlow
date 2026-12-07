@@ -1,6 +1,6 @@
-
 package com.example.soberflow.data.local
 
+import android.content.Context
 import androidx.room.Database
 import androidx.room.RoomDatabase
 import androidx.room.TypeConverters
@@ -15,17 +15,32 @@ import com.example.soberflow.data.local.entity.RelapseEntity
     entities = [
         CounterEntity::class,
         HabitEntity::class,
-        RelapseEntity::class
+        RelapseEntity::class,
     ],
     version = 1,
-    exportSchema = false
+    exportSchema = false,
 )
 @TypeConverters(Converters::class)
 abstract class AppDatabase : RoomDatabase() {
 
     abstract fun counterDao(): CounterDao
-
     abstract fun habitDao(): HabitDao
-
     abstract fun relapseDao(): RelapseDao
+
+    companion object {
+        @Volatile
+        private var INSTANCE: AppDatabase? = null
+
+        fun getDatabase(context: Context): AppDatabase {
+            return INSTANCE ?: synchronized(this) {
+                val instance = androidx.room.Room.databaseBuilder(
+                    context.applicationContext,
+                    AppDatabase::class.java,
+                    "soberflow_database",
+                ).build()
+                INSTANCE = instance
+                instance
+            }
+        }
+    }
 }
