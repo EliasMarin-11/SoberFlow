@@ -26,10 +26,11 @@ import com.example.soberflow.ui.screens.biometric.BiometricGateState
 import com.example.soberflow.ui.screens.biometric.BiometricLockScreen
 import com.example.soberflow.ui.screens.biometric.BiometricLockViewModel
 import com.example.soberflow.ui.screens.biometric.BiometricLockViewModelFactory
-import com.example.soberflow.ui.screens.habits.HabitsScreen
 import com.example.soberflow.ui.screens.habits.HabitsViewModel
 import com.example.soberflow.ui.screens.habits.HabitsViewModelFactory
-import com.example.soberflow.ui.theme.BackgroundLight
+import com.example.soberflow.ui.screens.settings.SettingsScreen
+import com.example.soberflow.ui.screens.settings.SettingsViewModel
+import com.example.soberflow.ui.screens.settings.SettingsViewModelFactory
 import com.example.soberflow.ui.theme.MyApplicationCloneTheme
 import kotlinx.coroutines.launch
 
@@ -77,6 +78,9 @@ class MainActivity : FragmentActivity() {
         val biometricViewModel: BiometricLockViewModel by viewModels {
             BiometricLockViewModelFactory(preferencesRepository)
         }
+        val settingsViewModel: SettingsViewModel by viewModels {
+            SettingsViewModelFactory(preferencesRepository)
+        }
 
         setContent {
             MyApplicationCloneTheme {
@@ -119,7 +123,7 @@ class MainActivity : FragmentActivity() {
                         }
                     }
                     is BiometricGateState.Locked -> {
-                        LaunchedEffect(state) {
+                        LaunchedEffect(Unit) {
                             triggerAuth()
                         }
                         BiometricLockScreen(
@@ -128,12 +132,16 @@ class MainActivity : FragmentActivity() {
                         )
                     }
                     is BiometricGateState.Unlocked -> {
-                        Surface(
-                            modifier = Modifier.fillMaxSize(),
-                            color = BackgroundLight,
-                        ) {
-                            HabitsScreen(viewModel = viewModel)
-                        }
+                        val settingsUiState by settingsViewModel.uiState.collectAsState()
+                        val biometricStatus = remember { biometricAuthManager.canAuthenticate() }
+                        SettingsScreen(
+                            uiState = settingsUiState,
+                            biometricStatus = biometricStatus,
+                            onCurrencySelected = { currency -> settingsViewModel.onCurrencySelected(currency) },
+                            onBiometricToggled = { enabled, status -> settingsViewModel.onBiometricToggled(enabled, status) },
+                            onNotificationTimeSelected = { hour, minute -> settingsViewModel.onNotificationTimeSelected(hour, minute) },
+                            onStatusMessageShown = { settingsViewModel.onStatusMessageShown() }
+                        )
                     }
                 }
             }
