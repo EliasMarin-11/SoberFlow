@@ -5,18 +5,26 @@ import androidx.lifecycle.ViewModelProvider
 import androidx.lifecycle.viewModelScope
 import com.example.soberflow.data.local.entity.TrackingType
 import com.example.soberflow.domain.model.Counter
+import com.example.soberflow.domain.model.SobrietyStats
 import com.example.soberflow.domain.usecase.AddCounterUseCase
+import com.example.soberflow.domain.usecase.CalculateSobrietyStatsUseCase
 import com.example.soberflow.domain.usecase.DeleteCounterUseCase
 import com.example.soberflow.domain.usecase.GetCountersUseCase
 import com.example.soberflow.domain.usecase.UpdateCounterUseCase
+import kotlinx.coroutines.delay
+import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.StateFlow
-import kotlinx.coroutines.flow.map
+import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.flow.stateIn
+import kotlinx.coroutines.isActive
 import kotlinx.coroutines.launch
+import kotlin.time.Duration.Companion.milliseconds
 
 data class CounterUiState(
     val counters: List<Counter> = emptyList(),
+    val activeStats: SobrietyStats? = null,
+    val statsMap: Map<Long, SobrietyStats> = emptyMap(),
     val isLoading: Boolean = false,
     val errorMessage: String? = null
 )
@@ -25,21 +33,54 @@ class CounterViewModel(
     getCountersUseCase: GetCountersUseCase,
     private val addCounterUseCase: AddCounterUseCase,
     private val updateCounterUseCase: UpdateCounterUseCase,
-    private val deleteCounterUseCase: DeleteCounterUseCase
+    private val deleteCounterUseCase: DeleteCounterUseCase,
+    private val calculateSobrietyStatsUseCase: CalculateSobrietyStatsUseCase
 ) : ViewModel() {
 
-    val uiState: StateFlow<CounterUiState> = getCountersUseCase()
-        .map { list ->
-            CounterUiState(
-                counters = list,
-                isLoading = false
-            )
+    private val _uiState = MutableStateFlow(CounterUiState(isLoading = true))
+    val uiState: StateFlow<CounterUiState> = _uiState.asStateFlow()
+
+    init {
+        viewModelScope.launch {
+            getCountersUseCase().collect { countersList ->
+                _uiState.value = _uiState.value.copy(
+                    counters = countersList,
+                    isLoading = false
+                )
+                recalculateStats(countersList)
+            }
         }
-        .stateIn(
-            scope = viewModelScope,
-            started = SharingStarted.WhileSubscribed(5000),
-            initialValue = CounterUiState(isLoading = true)
+
+        viewModelScope.launch {
+            while (isActive) {
+                delay(1000.milliseconds)
+                recalculateStats(_uiState.value.counters)
+            }
+        }
+    }
+    private suspend fun recalculateStats(counters: List<Counter>) {
+        if (counters.isEmpty()) {
+            _uiState.value = _uiState.value.copy(
+                activeStats = null,
+                statsMap = emptyMap()
+            )
+            return
+        }
+
+        val newStatsMap = mutableMapOf<Long, SobrietyStats>()
+        for (counter in counters) {
+            val stats = calculateSobrietyStatsUseCase(counter)
+            newStatsMap[counter.id] = stats
+        }
+
+        // Active stats correspond to the primary/first counter
+        val firstCounterStats = counters.firstOrNull()?.let { newStatsMap[it.id] }
+
+        _uiState.value = _uiState.value.copy(
+            activeStats = firstCounterStats,
+            statsMap = newStatsMap
         )
+    }
 
     fun addCounter(
         name: String,
@@ -77,7 +118,8 @@ class CounterViewModelFactory(
     private val getCountersUseCase: GetCountersUseCase,
     private val addCounterUseCase: AddCounterUseCase,
     private val updateCounterUseCase: UpdateCounterUseCase,
-    private val deleteCounterUseCase: DeleteCounterUseCase
+    private val deleteCounterUseCase: DeleteCounterUseCase,
+    private val calculateSobrietyStatsUseCase: CalculateSobrietyStatsUseCase
 ) : ViewModelProvider.Factory {
     @Suppress("UNCHECKED_CAST")
     override fun <T : ViewModel> create(modelClass: Class<T>): T {
@@ -86,7 +128,8 @@ class CounterViewModelFactory(
                 getCountersUseCase,
                 addCounterUseCase,
                 updateCounterUseCase,
-                deleteCounterUseCase
+                deleteCounterUseCase,
+                calculateSobrietyStatsUseCase
             ) as T
         }
         throw IllegalArgumentException("Unknown ViewModel class: ${modelClass.name}")
