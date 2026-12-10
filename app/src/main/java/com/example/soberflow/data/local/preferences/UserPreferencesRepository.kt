@@ -23,6 +23,7 @@ class UserPreferencesRepository(private val dataStore: DataStore<Preferences>) {
         val BIOMETRIC_ENABLED_KEY = booleanPreferencesKey("biometric_enabled")
         val NOTIFICATION_HOUR_KEY = intPreferencesKey("notification_hour")
         val NOTIFICATION_MINUTE_KEY = intPreferencesKey("notification_minute")
+        val IS_FIRST_LAUNCH_KEY = booleanPreferencesKey("is_first_launch")
     }
 
     val userPreferencesFlow: Flow<UserPreferences> = dataStore.data
@@ -39,12 +40,14 @@ class UserPreferencesRepository(private val dataStore: DataStore<Preferences>) {
             val isBiometricEnabled = preferences[BIOMETRIC_ENABLED_KEY] ?: false
             val notificationHour = preferences[NOTIFICATION_HOUR_KEY] ?: 21
             val notificationMinute = preferences[NOTIFICATION_MINUTE_KEY] ?: 0
+            val isFirstLaunch = preferences[IS_FIRST_LAUNCH_KEY] ?: true
 
             UserPreferences(
                 currency = currency,
                 isBiometricEnabled = isBiometricEnabled,
                 notificationHour = notificationHour,
-                notificationMinute = notificationMinute
+                notificationMinute = notificationMinute,
+                isFirstLaunch = isFirstLaunch
             )
         }
 
@@ -66,6 +69,12 @@ class UserPreferencesRepository(private val dataStore: DataStore<Preferences>) {
         dataStore.edit { preferences ->
             preferences[NOTIFICATION_HOUR_KEY] = hour
             preferences[NOTIFICATION_MINUTE_KEY] = minute
+        }
+    }
+
+    suspend fun completeFirstLaunch() {
+        dataStore.edit { preferences ->
+            preferences[IS_FIRST_LAUNCH_KEY] = false
         }
     }
 }
