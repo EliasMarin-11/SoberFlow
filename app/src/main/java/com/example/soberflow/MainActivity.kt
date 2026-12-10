@@ -127,7 +127,10 @@ class MainActivity : FragmentActivity() {
                                 recordRelapseUseCase = RecordRelapseUseCase(
                                     relapseRepository = relapseRepository,
                                     counterRepository = counterRepository
-                                )
+                                ),
+                                habitRepository = habitRepository,
+                                relapseRepository = relapseRepository,
+                                userPreferencesRepository = soberFlowApp.userPreferencesRepository
                             )
                         )
 

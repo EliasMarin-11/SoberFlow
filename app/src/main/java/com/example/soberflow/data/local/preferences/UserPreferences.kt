@@ -5,5 +5,6 @@ data class UserPreferences(
     val isBiometricEnabled: Boolean = false,
     val notificationHour: Int = 21,
     val notificationMinute: Int = 0,
-    val isFirstLaunch: Boolean = true
+    val isFirstLaunch: Boolean = true,
+    val selectedCounterId: Long? = null
 )
