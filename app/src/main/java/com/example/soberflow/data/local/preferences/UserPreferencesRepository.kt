@@ -24,6 +24,7 @@ class UserPreferencesRepository(private val dataStore: DataStore<Preferences>) {
         val NOTIFICATION_HOUR_KEY = intPreferencesKey("notification_hour")
         val NOTIFICATION_MINUTE_KEY = intPreferencesKey("notification_minute")
         val IS_FIRST_LAUNCH_KEY = booleanPreferencesKey("is_first_launch")
+        val SELECTED_COUNTER_ID_KEY = androidx.datastore.preferences.core.longPreferencesKey("selected_counter_id")
     }
 
     val userPreferencesFlow: Flow<UserPreferences> = dataStore.data
@@ -41,13 +42,15 @@ class UserPreferencesRepository(private val dataStore: DataStore<Preferences>) {
             val notificationHour = preferences[NOTIFICATION_HOUR_KEY] ?: 21
             val notificationMinute = preferences[NOTIFICATION_MINUTE_KEY] ?: 0
             val isFirstLaunch = preferences[IS_FIRST_LAUNCH_KEY] ?: true
+            val selectedCounterId = preferences[SELECTED_COUNTER_ID_KEY]
 
             UserPreferences(
                 currency = currency,
                 isBiometricEnabled = isBiometricEnabled,
                 notificationHour = notificationHour,
                 notificationMinute = notificationMinute,
-                isFirstLaunch = isFirstLaunch
+                isFirstLaunch = isFirstLaunch,
+                selectedCounterId = selectedCounterId
             )
         }
 
@@ -75,6 +78,12 @@ class UserPreferencesRepository(private val dataStore: DataStore<Preferences>) {
     suspend fun completeFirstLaunch() {
         dataStore.edit { preferences ->
             preferences[IS_FIRST_LAUNCH_KEY] = false
+        }
+    }
+
+    suspend fun updateSelectedCounterId(counterId: Long) {
+        dataStore.edit { preferences ->
+            preferences[SELECTED_COUNTER_ID_KEY] = counterId
         }
     }
 }

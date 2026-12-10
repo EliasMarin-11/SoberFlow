@@ -46,7 +46,12 @@ fun AppNavigation(
             modifier = Modifier.padding(innerPadding)
         ) {
             composable(Screen.Counter.route) {
-                CounterScreen(viewModel = counterViewModel)
+                CounterScreen(
+                    viewModel = counterViewModel,
+                    onNavigateToSettings = {
+                        navController.navigate(Screen.Settings.route)
+                    }
+                )
             }
 
             composable(Screen.Habits.route) {

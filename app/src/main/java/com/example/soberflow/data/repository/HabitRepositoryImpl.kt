@@ -11,6 +11,8 @@ class HabitRepositoryImpl(
 
     override fun getAllHabits(): Flow<List<HabitEntity>> = habitDao.getAllHabits()
 
+    override fun getHabitsByCounter(counterId: Long): Flow<List<HabitEntity>> = habitDao.getHabitsByCounter(counterId)
+
     override suspend fun toggleHabitCompletion(habitId: Long, currentStatus: Boolean) {
         habitDao.updateHabitCompletion(habitId, !currentStatus)
     }

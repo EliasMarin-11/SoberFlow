@@ -49,6 +49,7 @@ class OnboardingViewModelTest {
     private class FakeHabitRepository : HabitRepository {
         val insertedHabits = mutableListOf<HabitEntity>()
         override fun getAllHabits(): Flow<List<HabitEntity>> = MutableStateFlow(insertedHabits)
+        override fun getHabitsByCounter(counterId: Long): Flow<List<HabitEntity>> = MutableStateFlow(insertedHabits)
         override suspend fun toggleHabitCompletion(habitId: Long, currentStatus: Boolean) {}
         override suspend fun insertHabit(habit: HabitEntity): Long {
             insertedHabits.add(habit)
