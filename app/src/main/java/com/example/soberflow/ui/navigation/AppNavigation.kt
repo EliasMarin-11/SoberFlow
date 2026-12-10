@@ -18,6 +18,8 @@ import com.example.soberflow.security.BiometricAuthStatus
 import com.example.soberflow.ui.components.BottomNavigationBar
 import com.example.soberflow.ui.screens.counter.CounterScreen
 import com.example.soberflow.ui.screens.counter.CounterViewModel
+import com.example.soberflow.ui.screens.dashboard.DashboardScreen
+import com.example.soberflow.ui.screens.dashboard.DashboardViewModel
 import com.example.soberflow.ui.screens.settings.SettingsScreen
 import com.example.soberflow.ui.screens.settings.SettingsViewModel
 
@@ -28,6 +30,7 @@ import com.example.soberflow.ui.screens.settings.SettingsViewModel
 @Composable
 fun AppNavigation(
     counterViewModel: CounterViewModel,
+    dashboardViewModel: DashboardViewModel,
     settingsViewModel: SettingsViewModel,
     biometricAuthStatus: BiometricAuthStatus,
     navController: NavHostController = rememberNavController()
@@ -56,12 +59,11 @@ fun AppNavigation(
             }
 
             composable(Screen.Dashboard.route) {
-                Box(
-                    modifier = Modifier.fillMaxSize(),
-                    contentAlignment = Alignment.Center
-                ) {
-                    Text("Pantalla de Dashboard (HU-04)")
-                }
+                // Observa el estado reactivo del ViewModel de Dashboard (HU-04)
+                val dashboardUiState by dashboardViewModel.uiState.collectAsState()
+
+                // Conecta el componente stateless DashboardScreen con el uiState
+                DashboardScreen(uiState = dashboardUiState)
             }
 
             composable(Screen.Settings.route) {

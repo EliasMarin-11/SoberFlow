@@ -21,6 +21,12 @@ class RelapseRepositoryImpl(
         }
     }
 
+    override fun getAllRelapses(): Flow<List<Relapse>> {
+        return relapseDao.getAllRelapses().map { entities ->
+            entities.map { it.toDomain() }
+        }
+    }
+
     override suspend fun insertRelapse(relapse: Relapse): Long {
         return relapseDao.insertRelapse(relapse.toEntity())
     }

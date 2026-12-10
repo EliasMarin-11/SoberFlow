@@ -32,6 +32,8 @@ import com.example.soberflow.ui.screens.biometric.BiometricLockViewModel
 import com.example.soberflow.ui.screens.biometric.BiometricLockViewModelFactory
 import com.example.soberflow.ui.screens.counter.CounterViewModel
 import com.example.soberflow.ui.screens.counter.CounterViewModelFactory
+import com.example.soberflow.ui.screens.dashboard.DashboardViewModel
+import com.example.soberflow.ui.screens.dashboard.DashboardViewModelFactory
 import com.example.soberflow.ui.screens.settings.SettingsViewModel
 import com.example.soberflow.ui.screens.settings.SettingsViewModelFactory
 import com.example.soberflow.ui.theme.EmeraldAccent
@@ -88,10 +90,23 @@ class MainActivity : FragmentActivity() {
                         )
                     )
 
-                    // 5. ViewModel de Ajustes (parámetro: userPreferencesRepository)
-                    val settingsViewModel: SettingsViewModel = viewModel( factory = SettingsViewModelFactory( preferencesRepository = soberFlowApp.userPreferencesRepository ) )
+                    // 5. ViewModel de Dashboard (HU-04)
+                    val dashboardViewModel: DashboardViewModel = viewModel(
+                        factory = DashboardViewModelFactory(
+                            counterRepository = counterRepository,
+                            relapseRepository = relapseRepository,
+                            userPreferencesRepository = soberFlowApp.userPreferencesRepository
+                        )
+                    )
 
-                    // 6. Control de flujo del portón biométrico
+                    // 6. ViewModel de Ajustes (parámetro: userPreferencesRepository)
+                    val settingsViewModel: SettingsViewModel = viewModel(
+                        factory = SettingsViewModelFactory(
+                            preferencesRepository = soberFlowApp.userPreferencesRepository
+                        )
+                    )
+
+                    // 7. Control de flujo del portón biométrico
                     when (val state = biometricState) {
 
                         is BiometricGateState.Loading -> {
@@ -139,6 +154,7 @@ class MainActivity : FragmentActivity() {
                             // Carga la navegación principal con barra de pestañas inferior
                             AppNavigation(
                                 counterViewModel = counterViewModel,
+                                dashboardViewModel = dashboardViewModel,
                                 settingsViewModel = settingsViewModel,
                                 biometricAuthStatus = biometricAuthManager.canAuthenticate()
                             )

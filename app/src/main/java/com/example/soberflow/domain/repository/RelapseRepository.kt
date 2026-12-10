@@ -14,6 +14,11 @@ interface RelapseRepository {
     fun getRelapsesByCounter(counterId: Long): Flow<List<Relapse>>
 
     /**
+     * Obtiene el flujo de todas las recaídas registradas en la aplicación.
+     */
+    fun getAllRelapses(): Flow<List<Relapse>>
+
+    /**
      * Registra una nueva recaída.
      */
     suspend fun insertRelapse(relapse: Relapse): Long
