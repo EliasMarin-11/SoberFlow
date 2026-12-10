@@ -32,19 +32,25 @@ import androidx.compose.ui.unit.sp
 import com.example.soberflow.domain.model.Counter
 import com.example.soberflow.ui.components.AddEditCounterDialog
 import com.example.soberflow.ui.components.CounterItem
+import com.example.soberflow.ui.components.RecordRelapseDialog
 import com.example.soberflow.ui.theme.BackgroundLight
 import com.example.soberflow.ui.theme.EmeraldAccent
 import com.example.soberflow.ui.theme.TextPrimary
 import com.example.soberflow.ui.theme.TextSecondary
 
+/**
+ * Pantalla principal para la gestión de contadores de sobriedad y registro de recaídas.
+ */
 @Composable
 fun CounterScreen(
     viewModel: CounterViewModel,
     modifier: Modifier = Modifier
 ) {
     val state by viewModel.uiState.collectAsState()
+
     var showAddDialog by remember { mutableStateOf(false) }
     var counterToEdit by remember { mutableStateOf<Counter?>(null) }
+    var counterToRecordRelapse by remember { mutableStateOf<Counter?>(null) }
 
     Scaffold(
         modifier = modifier.fillMaxSize(),
@@ -62,7 +68,7 @@ fun CounterScreen(
             ) {
                 Icon(
                     imageVector = Icons.Default.Add,
-                    contentDescription = "Add new counter"
+                    contentDescription = "Añadir nuevo contador"
                 )
             }
         }
@@ -82,8 +88,9 @@ fun CounterScreen(
                 color = TextSecondary,
                 letterSpacing = 1.2.sp
             )
+
             Text(
-                text = "My Counters",
+                text = "Mis Contadores",
                 fontSize = 24.sp,
                 fontWeight = FontWeight.Bold,
                 color = TextPrimary
@@ -100,18 +107,20 @@ fun CounterScreen(
                         CircularProgressIndicator(color = EmeraldAccent)
                     }
                 }
+
                 state.counters.isEmpty() -> {
                     Box(
                         modifier = Modifier.fillMaxSize(),
                         contentAlignment = Alignment.Center
                     ) {
                         Text(
-                            text = "No sobriety counters created yet.",
+                            text = "No se ha creado ningún contador aún.",
                             color = TextSecondary,
                             fontSize = 15.sp
                         )
                     }
                 }
+
                 else -> {
                     LazyColumn(
                         contentPadding = PaddingValues(bottom = 80.dp)
@@ -128,6 +137,9 @@ fun CounterScreen(
                                 },
                                 onDelete = { selectedCounter ->
                                     viewModel.deleteCounter(selectedCounter)
+                                },
+                                onRecordRelapse = { selectedCounter ->
+                                    counterToRecordRelapse = selectedCounter
                                 }
                             )
                         }
@@ -136,6 +148,7 @@ fun CounterScreen(
             }
         }
 
+        // Diálogo para añadir / editar contador
         if (showAddDialog) {
             AddEditCounterDialog(
                 counterToEdit = counterToEdit,
@@ -145,6 +158,7 @@ fun CounterScreen(
                 },
                 onConfirm = { name, cost, minutes, trackingType ->
                     val editing = counterToEdit
+
                     if (editing != null) {
                         val updated = editing.copy(
                             name = name,
@@ -161,8 +175,26 @@ fun CounterScreen(
                             trackingType = trackingType
                         )
                     }
+
                     showAddDialog = false
                     counterToEdit = null
+                }
+            )
+        }
+
+        // Diálogo modal para registrar recaída
+        counterToRecordRelapse?.let { counter ->
+            RecordRelapseDialog(
+                onDismiss = {
+                    counterToRecordRelapse = null
+                },
+                onConfirm = { trigger, note ->
+                    viewModel.recordRelapse(
+                        counterId = counter.id,
+                        trigger = trigger,
+                        note = note
+                    )
+                    counterToRecordRelapse = null
                 }
             )
         }

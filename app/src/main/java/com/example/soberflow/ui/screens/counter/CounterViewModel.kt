@@ -10,23 +10,21 @@ import com.example.soberflow.domain.usecase.AddCounterUseCase
 import com.example.soberflow.domain.usecase.CalculateSobrietyStatsUseCase
 import com.example.soberflow.domain.usecase.DeleteCounterUseCase
 import com.example.soberflow.domain.usecase.GetCountersUseCase
+import com.example.soberflow.domain.usecase.RecordRelapseUseCase
 import com.example.soberflow.domain.usecase.UpdateCounterUseCase
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.MutableStateFlow
-import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
-import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.isActive
 import kotlinx.coroutines.launch
 import kotlin.time.Duration.Companion.milliseconds
 
 data class CounterUiState(
     val counters: List<Counter> = emptyList(),
-    val activeStats: SobrietyStats? = null,
-    val statsMap: Map<Long, SobrietyStats> = emptyMap(),
     val isLoading: Boolean = false,
-    val errorMessage: String? = null
+    val activeStats: SobrietyStats? = null,
+    val statsMap: Map<Long, SobrietyStats> = emptyMap()
 )
 
 class CounterViewModel(
@@ -34,7 +32,8 @@ class CounterViewModel(
     private val addCounterUseCase: AddCounterUseCase,
     private val updateCounterUseCase: UpdateCounterUseCase,
     private val deleteCounterUseCase: DeleteCounterUseCase,
-    private val calculateSobrietyStatsUseCase: CalculateSobrietyStatsUseCase
+    private val calculateSobrietyStatsUseCase: CalculateSobrietyStatsUseCase,
+    private val recordRelapseUseCase: RecordRelapseUseCase
 ) : ViewModel() {
 
     private val _uiState = MutableStateFlow(CounterUiState(isLoading = true))
@@ -58,6 +57,7 @@ class CounterViewModel(
             }
         }
     }
+
     private suspend fun recalculateStats(counters: List<Counter>) {
         if (counters.isEmpty()) {
             _uiState.value = _uiState.value.copy(
@@ -68,13 +68,16 @@ class CounterViewModel(
         }
 
         val newStatsMap = mutableMapOf<Long, SobrietyStats>()
+
         for (counter in counters) {
             val stats = calculateSobrietyStatsUseCase(counter)
             newStatsMap[counter.id] = stats
         }
 
         // Active stats correspond to the primary/first counter
-        val firstCounterStats = counters.firstOrNull()?.let { newStatsMap[it.id] }
+        val firstCounterStats = counters.firstOrNull()?.let {
+            newStatsMap[it.id]
+        }
 
         _uiState.value = _uiState.value.copy(
             activeStats = firstCounterStats,
@@ -112,6 +115,20 @@ class CounterViewModel(
             deleteCounterUseCase(counter)
         }
     }
+
+    /**
+     * Registra una recaída para el contador indicado y reinicia su fecha de sobriedad.
+     */
+    fun recordRelapse(counterId: Long, trigger: String, note: String) {
+        viewModelScope.launch {
+            recordRelapseUseCase(
+                counterId = counterId,
+                timestamp = System.currentTimeMillis(),
+                trigger = trigger,
+                note = note
+            )
+        }
+    }
 }
 
 class CounterViewModelFactory(
@@ -119,8 +136,10 @@ class CounterViewModelFactory(
     private val addCounterUseCase: AddCounterUseCase,
     private val updateCounterUseCase: UpdateCounterUseCase,
     private val deleteCounterUseCase: DeleteCounterUseCase,
-    private val calculateSobrietyStatsUseCase: CalculateSobrietyStatsUseCase
+    private val calculateSobrietyStatsUseCase: CalculateSobrietyStatsUseCase,
+    private val recordRelapseUseCase: RecordRelapseUseCase
 ) : ViewModelProvider.Factory {
+
     @Suppress("UNCHECKED_CAST")
     override fun <T : ViewModel> create(modelClass: Class<T>): T {
         if (modelClass.isAssignableFrom(CounterViewModel::class.java)) {
@@ -129,9 +148,11 @@ class CounterViewModelFactory(
                 addCounterUseCase,
                 updateCounterUseCase,
                 deleteCounterUseCase,
-                calculateSobrietyStatsUseCase
+                calculateSobrietyStatsUseCase,
+                recordRelapseUseCase
             ) as T
         }
+
         throw IllegalArgumentException("Unknown ViewModel class: ${modelClass.name}")
     }
 }

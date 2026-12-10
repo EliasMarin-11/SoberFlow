@@ -7,11 +7,11 @@ import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
-import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Delete
 import androidx.compose.material.icons.filled.Edit
+import androidx.compose.material.icons.filled.Refresh
 import androidx.compose.material3.Card
 import androidx.compose.material3.CardDefaults
 import androidx.compose.material3.Icon
@@ -38,6 +38,7 @@ fun CounterItem(
     counter: Counter,
     onEdit: (Counter) -> Unit,
     onDelete: (Counter) -> Unit,
+    onRecordRelapse: (Counter) -> Unit,
     modifier: Modifier = Modifier
 ) {
     val dateFormat = SimpleDateFormat("MMM dd, yyyy", Locale.getDefault())
@@ -58,21 +59,27 @@ fun CounterItem(
                 .padding(16.dp),
             verticalAlignment = Alignment.CenterVertically
         ) {
-            Column(modifier = Modifier.weight(1f)) {
+            Column(
+                modifier = Modifier.weight(1f)
+            ) {
                 Text(
                     text = counter.name,
                     fontSize = 18.sp,
                     fontWeight = FontWeight.Bold,
                     color = TextPrimary
                 )
+
                 Spacer(modifier = Modifier.height(4.dp))
+
                 Text(
                     text = "Started on $formattedDate",
                     fontSize = 13.sp,
                     color = TextSecondary
                 )
+
                 if (counter.monthlyCost != null || counter.dailyMinutes != null) {
                     Spacer(modifier = Modifier.height(6.dp))
+
                     Text(
                         text = "Savings: $${counter.monthlyCost ?: 0.0}/mo • ${counter.dailyMinutes ?: 0} min/day",
                         fontSize = 12.sp,
@@ -82,7 +89,20 @@ fun CounterItem(
                 }
             }
 
-            IconButton(onClick = { onEdit(counter) }) {
+            // Botón para registrar recaída y reiniciar contador
+            IconButton(
+                onClick = { onRecordRelapse(counter) }
+            ) {
+                Icon(
+                    imageVector = Icons.Default.Refresh,
+                    contentDescription = "Registrar recaída",
+                    tint = Color(0xFFF57C00)
+                )
+            }
+
+            IconButton(
+                onClick = { onEdit(counter) }
+            ) {
                 Icon(
                     imageVector = Icons.Default.Edit,
                     contentDescription = "Edit counter",
@@ -90,7 +110,9 @@ fun CounterItem(
                 )
             }
 
-            IconButton(onClick = { onDelete(counter) }) {
+            IconButton(
+                onClick = { onDelete(counter) }
+            ) {
                 Icon(
                     imageVector = Icons.Default.Delete,
                     contentDescription = "Delete counter",
