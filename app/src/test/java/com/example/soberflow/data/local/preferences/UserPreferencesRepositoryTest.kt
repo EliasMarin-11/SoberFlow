@@ -35,6 +35,16 @@ class UserPreferencesRepositoryTest {
         assertFalse(preferences.isBiometricEnabled)
         assertEquals(21, preferences.notificationHour)
         assertEquals(0, preferences.notificationMinute)
+        assertTrue(preferences.isFirstLaunch)
+    }
+
+    @Test
+    fun completeFirstLaunchPersistsAndEmitsFalse() = runTest {
+        val repository = createRepository(backgroundScope)
+
+        repository.completeFirstLaunch()
+        val updatedPreferences = repository.userPreferencesFlow.first()
+        assertFalse(updatedPreferences.isFirstLaunch)
     }
 
     @Test
